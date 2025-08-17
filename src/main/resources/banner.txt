@@ -1,0 +1,13 @@
+ __            _                 _     _____     _   _ _ _           _
+/ _\_ __  _ __(_)_ __   __ _    /_\    \_   \   /_\ | (_) |__   __ _| |__   __ _
+\ \| '_ \| '__| | '_ \ / _` |  //_\\    / /\/  //_\\| | | '_ \ / _` | '_ \ / _` |
+_\ \ |_) | |  | | | | | (_| | /  _  \/\/ /_   /  _  \ | | |_) | (_| | |_) | (_| |
+\__/ .__/|_|  |_|_| |_|\__, | \_/ \_/\____/   \_/ \_/_|_|_.__/ \__,_|_.__/ \__,_|
+   |_|                 |___/
+
+
+Profile: ${spring.profiles.active}
+Name: ${spring.application.name} Port: ${server.port} Pid: ${pid}
+
+Github: https://github.com/JCodeNest/spring-ai-alibaba-playground
+WebSite: https://www.jcodenest.cn

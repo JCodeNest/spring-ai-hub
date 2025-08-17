@@ -1,0 +1,265 @@
+#==========================================================================================
+# 应用配置项
+#==========================================================================================
+spring:
+  ai:
+    # 百炼平台 API 密钥
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY}
+
+    # 向量存储配置
+    # 所有接入 Spring AI 的向量存储都需要配置在这个节点下, 并继承 CommonVectorStoreProperties
+    # see org.springframework.ai.vectorstore.properties.CommonVectorStoreProperties
+    vectorstore:
+      # 向量存储类型, see SpringAIVectorStoreTypes
+      type: redis
+
+      # 阿里云 AnalyticDB 向量数据库
+      analytic:
+        # 是否启用阿里云 AnalyticDB 向量数据库，默认启用，这里不需要启用，设置为 false
+        enabled: false
+        # 数据库实例ID，在 AnalyticDB 控制台中查看
+        db-instance-id: gp-bp1238pvyz0g78u2m
+        # 地域和可用区: 地域是实例所在的地理位置, 可用区是地域中的一个独立物理区域，不同可用区之间没有实质性区别。
+        # 注意：完成购买后将无法更换实例的地域，请根据应用所在的地理位置就近选择地域，提升数据库访问速度。
+        regionId: cn-hangzhou
+        # 管理员账号和密码：在 AnalyticDB 控制台中查看
+        managerAccount: ${ADB_MANAGER_ACCOUNT}
+        managerAccountPassword: ${ADB_MANAGER_ACCOUNT_PASSWORD}
+        # 命名空间和集合名称：在 AnalyticDB 控制台中查看
+        namespace: saa
+        namespacePassword: saa@2025
+        # 集合名称：在 AnalyticDB 控制台中查看
+        collectName: saa
+        # 访问密钥：在 AnalyticDB 控制台中查看
+        access-key-id: ${ADB_ACCESS_KEY_ID}
+        access-key-secret: ${ADB_ACCESS_KEY_SECRET}
+
+      # Redis 向量存储
+      # see org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStoreProperties
+      redis:
+        # 是否在应用程序启动时自动初始化 Milvus 集合（Collection）的 Schema。
+        # 默认值为 false，建议在生产环境之外或首次部署时设置为 true，以确保集合结构正确创建。
+        # 对应 CommonVectorStoreProperties#initializeSchema 属性。
+        initialize-schema: true
+        # Redis 中向量索引的名称：用于存储和检索向量数据的索引标识符，所有相关的向量搜索操作都会基于这个索引进行，默认值 default-index
+        index-name: knowledge_index
+        # Redis 中存储向量数据的键名前缀：这个前缀会添加到每个存储在 Redis 中的向量数据键名前，每个 document 都是一个 hash 结构，默认值 default:
+        prefix: "knowledge_segment:"
+
+      # Qdrant 向量存储
+      # see QdrantVectorStoreAutoConfiguration、QdrantVectorStoreProperties
+      qdrant:
+        # 是否在应用程序启动时自动初始化 Milvus 集合（Collection）的 Schema。
+        # 默认值为 false，建议在生产环境之外或首次部署时设置为 true，以确保集合结构正确创建。
+        # 对应 CommonVectorStoreProperties#initializeSchema 属性。
+        initialize-schema: true
+        # Qdrant 中向量集合的名称：用于存储向量数据的集合标识符，所有相关的向量操作都会在这个集合中进行，默认值 vector_store
+        collection-name: knowledge_segment
+        # Qdrant 服务器的地址，默认值 localhost
+        host: 127.0.0.1
+        # Qdrant 服务器的端口，默认值 6334
+        port: 6334
+        # Qdrant 服务器是否使用 TLS 加密，默认值 false
+        use-tls: false
+        # Qdrant 服务器的 API 密钥，默认值空
+        api-key: ${QDRANT_API_KEY:}
+
+      # Milvus 向量存储
+      # see MilvusVectorStoreAutoConfiguration、MilvusServiceClientProperties、MilvusVectorStoreProperties
+      milvus:
+        # 是否在应用程序启动时自动初始化 Milvus 集合（Collection）的 Schema。
+        # 默认值为 false，建议在生产环境之外或首次部署时设置为 true，以确保集合结构正确创建。
+        # 对应 CommonVectorStoreProperties#initializeSchema 属性。
+        initialize-schema: true
+        # Milvus 中数据库的名称。
+        # 对应 MilvusVectorStoreProperties#databaseName 属性，默认值为 "default"。
+        database-name: default
+        # Milvus 中集合的名称，用于存储向量数据。
+        # 所有的向量增、删、查、改操作都会在这个指定的集合中进行。
+        # 对应 MilvusVectorStoreProperties#collectionName 属性，默认值为 "vector_store"。
+        collection-name: knowledge_segment
+        # 连接 Milvus 服务的客户端配置， see MilvusServiceClientProperties
+        client:
+          # Milvus 服务的主机地址。
+          host: 127.0.0.1
+          # Milvus 服务的端口号，默认 gRPC 端口为 19530。
+          port: 19530
+        # 向量维度。该值必须与您使用的嵌入模型生成的向量维度完全一致。
+        # 例如，OpenAI 的 text-embedding-ada-002 模型维度是 1536。
+        # 对应 MilvusVectorStoreProperties#embeddingDimension 属性，默认值为 1536。
+        embedding-dimension: 1536
+        # 为向量字段创建的索引类型。不同的索引类型适用于不同的场景，会影响搜索性能和内存使用。
+        # IVF_FLAT 是一种基于倒排文件系统的索引，在精确度和搜索速度之间取得了很好的平衡。
+        # 对应 MilvusVectorStoreProperties#indexType 属性，默认值为 IVF_FLAT。
+        # 其他可选值包括：FLAT, IVF_SQ8, IVF_PQ, HNSW, DISKANN 等。
+        index-type: IVF_FLAT
+        # 向量相似度度量算法。用于计算向量之间的 “距离” 或 “相似度”。
+        # COSINE (余弦相似度) 常用于度量文本向量的相似性。
+        # 对应 MilvusVectorStoreProperties#metricType 属性，默认值为 COSINE。
+        # 其他可选值包括：L2 (欧氏距离), IP (内积), HAMMING, JACCARD。
+        metric-type: COSINE
+        # 创建索引时需要提供的额外参数，格式为 JSON 字符串。
+        # 这些参数的具体内容取决于上面选择的 index-type。
+        # 对于 IVF_FLAT 索引，"nlist" 参数表示聚类中心的数量。
+        # 对应 MilvusVectorStoreProperties#indexParameters 属性，默认值为 "{\"nlist\":1024}"。
+        index-parameters: '{"nlist":1024}'
+        # 集合中用作主键的字段名称。
+        # 对应 MilvusVectorStoreProperties#idFieldName 属性，默认值为 "doc_id"。
+        id-field-name: doc_id
+        # 是否由 Milvus 自动生成主键ID。
+        # 如果为 false，则在插入数据时必须手动提供唯一的主键ID。
+        # 对应 MilvusVectorStoreProperties#isAutoId 属性，默认值为 false。
+        auto-id: false
+        # 集合中用于存储原始文本内容的字段名称。
+        # 对应 MilvusVectorStoreProperties#contentFieldName 属性，默认值为 "content"。
+        content-field-name: content
+        # 集合中用于存储元数据（例如，文档来源、作者等）的字段名称。
+        # 元数据通常以 JSON 格式存储。
+        # 对应 MilvusVectorStoreProperties#metadataFieldName 属性，默认值为 "metadata"。
+        metadata-field-name: metadata
+        # 集合中用于存储向量数据的字段名称。
+        # 对应 MilvusVectorStoreProperties#embeddingFieldName 属性，默认值为 "embedding"。
+        embedding-field-name: embedding
+
+    # OpenAI API 接入通义模型
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: ${DASHSCOPE_API_KEY}
+      chat:
+        options:
+          model: qwen-max
+
+    # 注意：观测数据可能存在敏感信息！
+    chat:
+      client:
+        observations:
+          log-prompt: true
+      observations:
+        log-completion: true
+        log-prompt: true
+        include-error-logging: true
+
+  data:
+    # 缓存配置项
+    redis:
+      # 地址
+      host: ${REDIS_HOST:127.0.0.1}
+      # 端口
+      port: ${REDIS_PORT:6379}
+      # 数据库索引
+      database: ${REDIS_DATABASE:0}
+      # 密码，建议生产环境开启
+      password: ${REDIS_PASSWORD:}
+
+  # 数据库配置项
+  datasource:
+    # 多数据源配置
+    dynamic:
+      # Druid 【连接池】相关的全局配置
+      druid:
+        # 初始连接数
+        initial-size: 5
+        # 最小连接池数量
+        min-idle: 10
+        # 最大连接池数量
+        max-active: 20
+        # 配置获取连接等待超时的时间，单位：毫秒（1 分钟）
+        max-wait: 60000
+        # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒（1 分钟）
+        time-between-eviction-runs-millis: 60000
+        # 配置一个连接在池中最小生存的时间，单位：毫秒（10 分钟）
+        min-evictable-idle-time-millis: 600000
+        # 配置一个连接在池中最大生存的时间，单位：毫秒（30 分钟）
+        max-evictable-idle-time-millis: 1800000
+        # 配置检测连接是否有效
+        validation-query: SELECT 1 FROM DUAL
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+        # 是否开启 PreparedStatement 缓存
+        pool-prepared-statements: true
+        # 每个连接缓存的 PreparedStatement 数量
+        max-pool-prepared-statement-per-connection-size: 20
+      primary: master
+      datasource:
+        # 主库
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:jcode_spring_ai}?useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+          username: ${MYSQL_USER:root}
+          password: ${MYSQL_PASSWORD:root}
+
+  # 阿里云 IQS 搜索配置项
+  iqs:
+    search:
+      api-key: ${IQS_SEARCH_API_KEY}
+
+#==========================================================================================
+# 日志配置项
+#==========================================================================================
+logging:
+  level:
+    org.springframework.ai: debug
+    com.alibaba.dashscope.api: debug
+    com.alibaba.cloud.ai.application: debug
+
+#==========================================================================================
+# 应用监控配置项
+#==========================================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+
+#==========================================================================================
+# JCode 专属配置
+#==========================================================================================
+jcode:
+  # 向量存储配置项
+  vectorstore:
+    # 是否启用向量存储功能
+    enable: true
+    # 向量存储类型，可选值为 simple、analytic、redis、milvus、qdrant
+    type: redis
+
+  # 工具调用配置项
+  tool-calling:
+    # 百度工具调用配置项
+    baidu:
+      # 翻译工具调用配置项
+      translate:
+        # 百度翻译API的AK
+        app-id: ${BAIDU_TRANSLATE_APP_ID}
+        # 百度翻译API的SK
+        secret-key: ${BAIDU_TRANSLATE_SECRET_KEY}
+      # 地图工具调用配置项
+      map:
+        # 百度地图API的AK
+        map-api-key: ${BAIDU_MAP_API_KEY}
+
+  # Swagger API 配置项
+  swagger:
+    # 文档标题
+    title: Spring AI Hub Documentation
+    # 文档描述
+    description: Spring AI Hub API Documentation
+    # 文档作者
+    author: JCodeNest
+    # 文档版本
+    version: 1.0.0
+    # 文档作者Website
+    url: https://www.jcodenest.cn
+    # 文档作者邮箱
+    email: jcodenest@gmail.com
+    # 文档授权协议
+    license: Apache 2.0
+    # 文档授权协议URL
+    licenseUrl: https://www.apache.org/licenses/LICENSE-2.0
